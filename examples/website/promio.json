@@ -1,0 +1,26 @@
+{
+ "name": "website",
+ "brand": {
+  "name": "Quiet.md",
+  "icon": "icon.png",
+  "endSub": "Recorded from quiet.md with Promio"
+ },
+ "paths": {
+  "films": "films",
+  "tracks": "tracks",
+  "public": "public",
+  "takes": "takes",
+  "work": "work",
+  "out": "out",
+  "grades": "grades.json",
+  "refs": "refs"
+ },
+ "capture": {
+  "adapter": "web",
+  "window": [
+   1440,
+   900
+  ]
+ },
+ "fps": 60
+}

@@ -1,0 +1,12 @@
+#!/bin/zsh
+# promio — the command. Runs the package from this checkout with the first Python 3 that has numpy, scipy and Pillow
+# (PROMIO_PYTHON to choose one).
+here=${0:A:h:h}
+py=${PROMIO_PYTHON:-}
+if [[ -z $py ]]; then
+  for c in python3 /usr/bin/python3 /opt/homebrew/bin/python3; do
+    command -v $c >/dev/null && $c -c 'import numpy, scipy, PIL' 2>/dev/null && { py=$c; break; }
+  done
+fi
+[[ -z $py ]] && { print -u2 "promio: no python3 with numpy, scipy and Pillow (pip install -r $here/requirements.txt, or set PROMIO_PYTHON)"; exit 1; }
+PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec $py -m promio "$@"

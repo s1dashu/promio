@@ -1,0 +1,60 @@
+{
+ "id": "site",
+ "dur": 9,
+ "win": [
+  1440,
+  900
+ ],
+ "music": "audio/site.wav",
+ "open": {
+  "t1": 1.2,
+  "kicker": "website"
+ },
+ "field": {
+  "photo": "sea",
+  "mask": "low"
+ },
+ "shots": [
+  {
+   "clip": "site/intro",
+   "start": 0,
+   "from": 0.5
+  }
+ ],
+ "cam": [
+  {
+   "t": 0,
+   "z": 1
+  },
+  {
+   "t": 1.0,
+   "z": 1.35,
+   "x": 760,
+   "y": 420,
+   "follow": 0.5
+  },
+  {
+   "t": 2.6,
+   "z": 1.5,
+   "x": 720,
+   "y": 500,
+   "follow": 0.6
+  },
+  {
+   "t": 5.0,
+   "z": 1.0
+  }
+ ],
+ "captions": [
+  {
+   "t0": 1.3,
+   "t1": 4.4,
+   "text": "Your site, *frame-exact.*"
+  }
+ ],
+ "end": {
+  "t0": 6.4,
+  "line": "Made with *Promio.*",
+  "sub": "promio take \u00b7 promio render"
+ }
+}
