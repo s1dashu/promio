@@ -53,6 +53,55 @@ reference work, and turns the third into checks and a blind-review brief.
 | Mistakes are found by watching | `lint` finds frozen clips, overlong captions, missing files, and — computing the camera exactly as the renderer does — a pointer that leaves the picture or a press under a caption; `check` measures motion per second, still stretches and loudness and lays out review sheets |
 | The maker rates their own work | `critique` writes a brief for a reviewer with no context |
 
+## Rendering: 2.6× faster than a plain Remotion render
+
+Promio renders with Remotion, but not the way `renderMedia` does out of the box. Measured on the same 27 s film
+(1920×1080, 60 fps, 1,620 frames, a photographic backdrop with a per-frame character halftone, a moving camera,
+captions), the same bundle, an Apple M5 Pro with 15 cores:
+
+| | wall time | CPU used (user + sys ÷ wall) |
+|---|---|---|
+| plain Remotion (`renderMedia` defaults: one pass, default concurrency, x264) | 203.6 s | 2.5 cores |
+| `promio render` | **78.6 s** (two runs: 78.6, 78.6) | 4.8 cores |
+
+What makes the difference:
+
+- **Chunks.** One long `renderMedia` slows down as it goes (a browser session accumulating work). Promio renders
+  5 s chunks, muted, joins them without re-encoding (`ffmpeg -c copy`), and lays the soundtrack on once at the end.
+- **The machine, minus what you need.** All cores but three (`PROMIO_SPARE_CORES`) as parallel tabs, at low priority
+  (`nice 15`): the render takes what is idle and the machine stays usable while it runs.
+- **Hardware encoding** (VideoToolbox, 36 Mbit/s) instead of x264, so the CPU draws frames instead of compressing them.
+- **Static work once per tab.** The backdrop's grading, blur, luminance map and glyph atlas are prepared once when
+  a tab opens, not on every frame; the camera path is computed once per film.
+- **One bundle per source change**, cached by a hash of `engine/src`; a project's `public/` is linked, not copied.
+
+Reproduce: `promio render FILM`, then `node engine/bench-baseline.mjs PROJECT FILM out.mp4` (the plain-Remotion run
+on the same bundle). The two files differ in encoder and size (hardware 36 Mbit/s vs x264 CRF 18).
+
+## What Promio does that a renderer alone cannot
+
+Remotion turns React into video; it does not record your product, move a pointer, or look at the result. Those
+are most of the work of a product film, and they are what the rest of Promio is:
+
+- **Frame-exact recording of a live product.** Websites: the page's clock is replaced by a virtual one that
+  advances one frame per screenshot (`promio/webcap.mjs`). Native apps: a lockstep hook does the same. Either way
+  a take is a true 60 (or 120) fps however slow the capture, with real input events.
+- **A hand on the mouse.** Pointer travel by Fitts's law with minimum-jerk easing and a slight arc, a beat before
+  each press, drags with an overshoot and correction, uneven typing (`promio/director.py`).
+- **Targets you can read.** `take --probe` takes stills with a coordinate grid, so an agent reads where to click
+  instead of guessing; every take reports its clicks with a frame at each one.
+- **A camera that follows the work.** The pointer track recorded with each take drives the camera's follow, and
+  `autocam` writes a first camera from it (push in on drags, lean in on clicks).
+- **Checks without watching.** `lint` recomputes the camera exactly as the renderer does (`promio/framing.py`) to
+  catch a pointer that leaves the picture or a press under a caption, plus frozen clips and caption timing;
+  `check` measures motion per second, still stretches and loudness (EBU R128) on the rendered file and lays out
+  review sheets; `timeline` draws the whole film's structure in one picture.
+- **Backdrops graded to a reference.** `photo bake` matches a photograph to a reference image's colour statistics
+  (CIELAB mean/std transfer plus luminance-decile matching) before blurring it.
+- **Sound fitted to the film.** `score` synthesises music whose bar lines meet the closing card and whose effects
+  land on the recorded clicks; `music` levels a real track to −18 LUFS.
+- **A judge who is not you.** `critique` writes a brief and frames for a reviewer with no context.
+
 ## Install
 
 Requirements: Python 3.9+ with numpy, scipy and Pillow (`requirements.txt`), Node 20+, ffmpeg, and Chrome or
