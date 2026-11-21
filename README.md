@@ -20,7 +20,7 @@ promio timeline folders              # one picture: shots, captions, events, zoo
 ## Five-minute start: a film of a website
 
 ```sh
-git clone … promio && cd promio
+git clone https://github.com/s1dashu/promio && cd promio
 pip install -r requirements.txt          # numpy, scipy, Pillow
 cd engine && npm install && cd ..        # the renderer (Remotion)
 ln -s "$PWD/bin/promio" ~/.local/bin/promio
