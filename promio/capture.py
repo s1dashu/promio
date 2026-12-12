@@ -49,6 +49,7 @@ def run(proj, film, take, *, probe=False, lib=None, fps=None, extra_env=None, na
     if not libsrc.exists(): sys.exit(f'promio: library {libsrc} does not exist')
     if subprocess.run(['cp', '-c', '-R', str(libsrc), str(out / 'lib')], capture_output=True).returncode:   # APFS clone; plain copy elsewhere
         shutil.rmtree(out / 'lib', ignore_errors=True); shutil.copytree(libsrc, out / 'lib')
+    set_prefs(out / 'lib', cap.get('prefs'))
     (out / 'raw.txt').write_text(raw)
     lines = raw.replace('@OUT', str(out)).replace('@LIB', str(out / 'lib')).splitlines()
     if probe: lines = [l for l in lines if not l.startswith('record ')]
@@ -65,6 +66,24 @@ def run(proj, film, take, *, probe=False, lib=None, fps=None, extra_env=None, na
             subprocess.run([str(binp)], env=env, cwd=out, stdout=log, stderr=subprocess.STDOUT)
     bad = [l for l in (out / 'log').read_text(errors='replace').splitlines() if any(w in l for w in ('unknown step', 'bad keystroke', 'capture failed', 'panicked'))]
     return out, time.time() - t0, bad
+
+
+def set_prefs(lib, prefs):
+    """capture.prefs = {"files": [globs under the library copy], "set": {key: value}}: merge these keys into every
+    matching JSON file (or create the first literal path when none matches), so a take never depends on the
+    library's own settings or the app's defaults (e.g. spell checking off, so no red wavy lines on camera)."""
+    if not prefs or not prefs.get('set'): return
+    import json
+    files = [f for g in prefs.get('files', []) for f in sorted(lib.glob(g)) if f.is_file()]
+    if not files:
+        first = next((g for g in prefs.get('files', []) if not any(c in g for c in '*?[')), None)
+        if not first: return
+        files = [lib / first]; files[0].parent.mkdir(parents=True, exist_ok=True); files[0].write_text('{}')
+    for f in files:
+        try: d = json.loads(f.read_text() or '{}')
+        except ValueError: d = {}
+        if not isinstance(d, dict): continue
+        d.update(prefs['set']); f.write_text(json.dumps(d, ensure_ascii=False, indent=1) + '\n')
 
 
 def toolbar(path, w, h=48, scale=2, url=''):

@@ -47,6 +47,9 @@ emit(s)
 - No `activate` (it takes focus), no `open`, no clicking links, printing, Quick Look or "Show in Finder".
 - The clipboard is fake: `clip ...` before `key cmd-v`, never the real one.
 - Never point a take at real user data: `capture.library` is a demo library, copied fresh for every take.
+- `capture.prefs` (`{"files": [globs in the library copy], "set": {...}}`) is merged into the app's settings files of
+  every copy, so takes don't depend on the library's settings or the app's defaults. Quiet sets `spell_check` and
+  `grammar_check` false there: no spelling squiggles on camera.
 
 ## Websites (adapter `web`)
 
